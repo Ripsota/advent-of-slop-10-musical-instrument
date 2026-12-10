@@ -28,10 +28,15 @@ app.innerHTML = `
           <p class="brand-sub">GLAM ROCK PIPE ORGAN · TOUCH &amp; MOUSE</p>
         </div>
       </div>
-      <div class="status-cluster">
-        <div class="note-readout" id="note-readout" aria-live="polite">READY · TAP KEYS OR RIFFS</div>
-        <div class="vu-meter" id="vu-meter" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
+      <div class="header-actions">
+        <button type="button" class="help-pill" id="help-btn" aria-haspopup="dialog" aria-controls="crash-course-modal">
+          ? CRASH COURSE
+        </button>
+        <div class="status-cluster">
+          <div class="note-readout" id="note-readout" aria-live="polite">READY · TAP KEYS OR RIFFS</div>
+          <div class="vu-meter" id="vu-meter" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
         </div>
       </div>
     </header>
@@ -93,6 +98,65 @@ app.innerHTML = `
       </div>
     </section>
   </div>
+
+  <div class="crash-backdrop" id="crash-course-modal" role="dialog" aria-modal="true" aria-labelledby="crash-title" hidden>
+    <div class="crash-card">
+      <div class="crash-head">
+        <div>
+          <h2 id="crash-title">⚡ GLAM PIPE ORGAN · CRASH COURSE</h2>
+          <p class="crash-lead">Zero music theory required — here’s how to make huge stadium sounds in 30 seconds.</p>
+        </div>
+        <button type="button" class="crash-close" id="crash-close-x" aria-label="Close crash course">✕</button>
+      </div>
+
+      <div class="crash-steps">
+        <article class="crash-step">
+          <span class="step-num">1</span>
+          <div>
+            <h3>Play Keys, Pedals, or Pipes</h3>
+            <p>Click or tap any piano key, drag across keys to slide, or tap the <strong>gold &amp; chrome pipes</strong> directly. Hit the <strong>16′ Bass Pedalboard</strong> at the bottom for deep sub-bass thunder. <em>Touchscreens support multi-finger chords!</em></p>
+          </div>
+        </article>
+
+        <article class="crash-step">
+          <span class="step-num">2</span>
+          <div>
+            <h3>Instant Stage Riffs &amp; Presets</h3>
+            <p>Want to hear it roar right away? Tap any <strong>STAGE RIFFS</strong> button (like <em>Toccata in Glam</em>) to watch the organ play itself. Use <strong>PRESETS</strong> to jump between church drama and glam-rock overdrive.</p>
+          </div>
+        </article>
+
+        <article class="crash-step">
+          <span class="step-num">3</span>
+          <div>
+            <h3>Layer Voices with Pipe Stops</h3>
+            <p>The 7 round <strong>PIPE STOPS</strong> knobs stack pipe ranks like instruments: <strong>16′ Subbass</strong> adds earthquake lows, <strong>8′ Principal &amp; Vox Choir</strong> give rich body, <strong>4′ Octave &amp; IV Mixture</strong> add sparkle, and <strong>2⅔′ Nazard + 8′ Trumpet</strong> bring brassy rock bite.</p>
+          </div>
+        </article>
+
+        <article class="crash-step">
+          <span class="step-num">4</span>
+          <div>
+            <h3>Shape the Room &amp; Grit</h3>
+            <p>Slide <strong>SWELL</strong> for volume &amp; brightness, <strong>REVERB</strong> for cathedral echo, <strong>TREM</strong> for classic organ wobble, and crank <strong>DRIVE</strong> for Marshall-style tube distortion.</p>
+          </div>
+        </article>
+
+        <article class="crash-step">
+          <span class="step-num">5</span>
+          <div>
+            <h3>One-Finger Secret: LATCH CHORD</h3>
+            <p>Using a mouse or one finger? Turn on <strong>LATCH CHORD</strong>, tap keys one by one (try <code>C4</code>, <code>E4</code>, <code>G4</code> + pedal <code>C2</code>) to lock a giant chord, twist knobs while it rings, then hit <strong>SILENCE</strong> to release.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="crash-footer">
+        <button type="button" class="pill-btn riff-btn" id="crash-try-chord">▶ TEST A GLAM CHORD (C4 + E4 + G4 + C2)</button>
+        <button type="button" class="pill-btn preset-btn is-active" id="crash-close-btn">GOT IT — LET’S ROCK</button>
+      </div>
+    </div>
+  </div>
 `;
 
 const stageCanvasEl = document.querySelector<HTMLCanvasElement>('#stage-canvas')!;
@@ -111,6 +175,11 @@ const octBadgeEl = document.querySelector<HTMLElement>('#oct-badge')!;
 const latchBtn = document.querySelector<HTMLButtonElement>('#latch-btn')!;
 const panicBtn = document.querySelector<HTMLButtonElement>('#panic-btn')!;
 const pyroBtn = document.querySelector<HTMLButtonElement>('#pyro-btn')!;
+const helpBtn = document.querySelector<HTMLButtonElement>('#help-btn')!;
+const crashModalEl = document.querySelector<HTMLElement>('#crash-course-modal')!;
+const crashCloseXBtn = document.querySelector<HTMLButtonElement>('#crash-close-x')!;
+const crashCloseBtn = document.querySelector<HTMLButtonElement>('#crash-close-btn')!;
+const crashTryChordBtn = document.querySelector<HTMLButtonElement>('#crash-try-chord')!;
 
 const engine = new GlamOrganEngine();
 const stage = new GlamStageCanvas(stageCanvasEl);
@@ -397,6 +466,55 @@ pyroBtn.addEventListener('click', () => {
     const y = rect.bottom - 24;
     stage.spawnBurst(x, y, accents[i % accents.length] ?? 'gold', 14);
   }
+});
+
+// Beginner Crash Course Modal
+function openCrashCourse(): void {
+  crashModalEl.hidden = false;
+  crashCloseBtn.focus();
+}
+
+function closeCrashCourse(): void {
+  crashModalEl.hidden = true;
+  helpBtn.focus();
+}
+
+helpBtn.addEventListener('click', openCrashCourse);
+crashCloseXBtn.addEventListener('click', closeCrashCourse);
+crashCloseBtn.addEventListener('click', closeCrashCourse);
+crashModalEl.addEventListener('click', (e) => {
+  if (e.target === crashModalEl) closeCrashCourse();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !crashModalEl.hidden) {
+    closeCrashCourse();
+  }
+});
+
+let demoChordTimers: number[] = [];
+crashTryChordBtn.addEventListener('click', async () => {
+  for (const t of demoChordTimers) window.clearTimeout(t);
+  demoChordTimers = [];
+  await engine.ensureStarted();
+
+  const notes: readonly { midi: number; isPedal: boolean }[] = [
+    { midi: 36, isPedal: true },
+    { midi: 60, isPedal: false },
+    { midi: 64, isPedal: false },
+    { midi: 67, isPedal: false },
+  ];
+  for (const n of notes) {
+    handleNoteOn(n.midi, n.isPedal);
+    keyboard.setExternalHighlight(n.midi, n.isPedal, true);
+  }
+  const releaseTimer = window.setTimeout(() => {
+    for (const n of notes) {
+      handleNoteOff(n.midi, n.isPedal);
+      keyboard.setExternalHighlight(n.midi, n.isPedal, false);
+    }
+  }, 1500);
+  demoChordTimers.push(releaseTimer);
 });
 
 // Optional computer-keyboard support (secondary to touch/mouse)

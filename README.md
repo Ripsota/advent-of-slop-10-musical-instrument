@@ -5,7 +5,7 @@ Day 10 of [Advent of AI Slop](https://advent-of-slop.quesma.com) ("Musical instr
 An interactive glam rock pipe organ built for touch and mouse play:
 - **29 interactive chrome, gold, and magenta organ pipes** with glowing mouths and audio-reactive stage pyro bursts.
 - **Multi-rank Web Audio synthesizer** with 7 toggleable stops (`16' Subbass`, `8' Principal`, `8' Vox Choir`, `4' Octave`, `2⅔' Nazard`, `IV Mixture`, `8' Trumpet`), mechanical wind-chiff transients, tremulant LFO, swell box filter, tube overdrive, and procedurally generated cathedral convolution reverb.
-- **Touch & mouse manuals**: 32-key main manual (`C3–G5`, shiftable ±1 octave) and 13-key `16'` bass pedalboard (`C2–C3`) supporting multi-touch chords, drag glissandos, and **Latch Chord** stacking, plus 4 glam presets and 3 playable stage riffs.
+- **Touch & mouse manuals**: 32-key main manual (`C3–G5`, shiftable ±1 octave) and 13-key `16'` bass pedalboard (`C2–C3`) supporting multi-touch chords, drag glissandos, and **Latch Chord** stacking, plus 4 glam presets, 3 playable stage riffs, and a built-in **? CRASH COURSE** beginner guide with an instant test chord.
 
 ## Sources
 
