@@ -24,6 +24,7 @@ export class KeyboardView {
   private latchedPedals = new Set<number>();
   private externalActiveManual = new Map<number, number>();
   private externalActivePedal = new Map<number, number>();
+  private guideTarget: PointerTarget | null = null;
 
   constructor(
     manualRoot: HTMLElement,
@@ -95,6 +96,19 @@ export class KeyboardView {
     this.externalActivePedal.clear();
     for (const m of manualMidis) this.syncKeyVisual(m, false);
     for (const m of pedalMidis) this.syncKeyVisual(m, true);
+  }
+
+  public setGuideTarget(midi: number, isPedal = false): void {
+    const prev = this.guideTarget;
+    this.guideTarget = { midi, isPedal };
+    if (prev) this.syncKeyVisual(prev.midi, prev.isPedal);
+    this.syncKeyVisual(midi, isPedal);
+  }
+
+  public clearGuideTarget(): void {
+    const prev = this.guideTarget;
+    this.guideTarget = null;
+    if (prev) this.syncKeyVisual(prev.midi, prev.isPedal);
   }
 
   private renderManual(): void {
@@ -173,6 +187,9 @@ export class KeyboardView {
 
     keysBed.append(whitesRow, blacksLayer);
     this.manualRoot.appendChild(keysBed);
+    if (this.guideTarget && !this.guideTarget.isPedal) {
+      this.syncKeyVisual(this.guideTarget.midi, false);
+    }
   }
 
   private renderPedals(): void {
@@ -232,8 +249,14 @@ export class KeyboardView {
     const external = (isPedal ? this.externalActivePedal.get(midi) : this.externalActiveManual.get(midi)) ?? 0;
     const pointerHeld = this.isPointerHolding(midi, isPedal);
 
+    const isGuide =
+      this.guideTarget !== null &&
+      this.guideTarget.midi === midi &&
+      this.guideTarget.isPedal === isPedal;
+
     el.classList.toggle('is-pressed', pointerHeld || latched || external > 0);
     el.classList.toggle('is-latched', latched);
+    el.classList.toggle('is-guide-target', isGuide);
   }
 
   private bindSurfaceEvents(surface: HTMLElement, isPedal: boolean): void {

@@ -53,10 +53,10 @@ body {
   max-width: 1240px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 2.1rem 0.9rem 0.65rem;
+  padding: 2.05rem 0.9rem 0.55rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.42rem;
 }
 
 /* Header */
@@ -182,8 +182,8 @@ body {
 /* Organ Pipes Facade */
 .pipes-stage {
   position: relative;
-  height: clamp(128px, 21vh, 196px);
-  padding: 0.55rem 0.8rem 0.45rem;
+  height: clamp(98px, 16.5vh, 174px);
+  padding: 0.45rem 0.8rem 0.36rem;
   border-radius: 16px 16px 8px 8px;
   background:
     radial-gradient(ellipse at 50% 90%, rgba(255, 60, 200, 0.2), transparent 65%),
@@ -339,8 +339,29 @@ body {
   justify-content: space-between;
   gap: 0.6rem;
   flex-wrap: wrap;
-  padding-bottom: 0.42rem;
+  padding-bottom: 0.36rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.deck-classics-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.classic-btn {
+  border-color: rgba(255, 60, 200, 0.38);
+  background: rgba(42, 14, 62, 0.92);
+}
+
+.classic-btn.is-active {
+  background: linear-gradient(135deg, #3bf2ff, #ff3cc8);
+  border-color: #ffffff;
+  color: #100419;
+  box-shadow: 0 0 14px rgba(59, 242, 255, 0.5);
 }
 
 .control-group {
@@ -679,10 +700,10 @@ body {
 
 .manual-frame {
   flex: 1 1 auto;
-  min-height: 156px;
+  min-height: 114px;
   display: flex;
   flex-direction: column;
-  padding: 0.42rem 0.48rem 0.52rem;
+  padding: 0.36rem 0.48rem 0.42rem;
   border-radius: 12px;
   background: linear-gradient(180deg, #321647 0%, #190925 32%, #0e0415 100%);
   border: 2px solid rgba(245, 196, 81, 0.42);
@@ -695,7 +716,7 @@ body {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 140px;
+  min-height: 102px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -705,7 +726,7 @@ body {
   position: relative;
   flex: 1 1 auto;
   width: 100%;
-  min-height: 140px;
+  min-height: 102px;
   display: flex;
   flex-direction: column;
 }
@@ -715,7 +736,7 @@ body {
   display: grid;
   grid-template-columns: repeat(var(--white-count, 19), minmax(0, 1fr));
   gap: 2px;
-  min-height: 140px;
+  min-height: 102px;
 }
 
 .key {
@@ -1010,6 +1031,129 @@ body {
   gap: 0.6rem;
   flex-wrap: wrap;
   padding-top: 0.25rem;
+}
+
+/* Interactive Rock Classics Tutor Dock */
+.tutor-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.42rem 0.68rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(16, 38, 56, 0.94), rgba(44, 14, 64, 0.94));
+  border: 1px solid rgba(59, 242, 255, 0.58);
+  box-shadow: 0 0 18px rgba(59, 242, 255, 0.22);
+}
+
+.tutor-dock[hidden] {
+  display: none;
+}
+
+.tutor-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1 1 260px;
+}
+
+.tutor-song {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.tutor-prompt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.tutor-progress-wrap {
+  width: 110px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(8, 3, 16, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.tutor-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--gold));
+  transition: width 160ms ease;
+}
+
+.tutor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* Target Key Beacon in Follow-Along Tutorial */
+@keyframes guidePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px #3bf2ff,
+      0 0 16px rgba(59, 242, 255, 0.95);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #ffe694,
+      0 0 24px rgba(255, 230, 148, 0.98);
+  }
+}
+
+.white-key.is-guide-target:not(.is-pressed) {
+  background: linear-gradient(180deg, #dcfeff 0%, #7ff8ff 58%, #ffd778 100%);
+  color: #0b0314;
+  animation: guidePulse 1s ease-in-out infinite;
+}
+
+.black-key.is-guide-target:not(.is-pressed) {
+  background: linear-gradient(180deg, #42f5ff 0%, #0e7d99 70%, #093047 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+  animation: guidePulse 1s ease-in-out infinite;
+}
+
+.pedal-key.is-guide-target:not(.is-pressed) {
+  background: linear-gradient(180deg, #42f5ff 0%, #f5c451 100%);
+  color: #0b0314;
+  animation: guidePulse 1s ease-in-out infinite;
+}
+
+.key.is-guide-target::before {
+  content: '▼';
+  position: absolute;
+  top: 4px;
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: #091326;
+  pointer-events: none;
+}
+
+.black-key.is-guide-target::before {
+  color: #ffffff;
+}
+
+.sheet-meta {
+  font-size: 0.78rem;
+  color: var(--cyan);
+  background: rgba(59, 242, 255, 0.08);
+  border: 1px solid rgba(59, 242, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+}
+
+.sheet-notes {
+  margin-bottom: 0.22rem !important;
 }
 
 @media (max-width: 980px) {

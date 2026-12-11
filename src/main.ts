@@ -1,4 +1,9 @@
 import './style.css';
+import {
+  formatStepNote,
+  ROCK_CLASSICS,
+  type RockClassic,
+} from './audio/classics';
 import { GlamOrganEngine } from './audio/organEngine';
 import {
   midiToNoteName,
@@ -7,7 +12,7 @@ import {
   type OrganControlsState,
   type StopId,
 } from './audio/presets';
-import { DEMO_RIFFS, type DemoRiff } from './audio/riffs';
+import { DEMO_RIFFS } from './audio/riffs';
 import { KeyboardView } from './ui/keyboardView';
 import { PipesView } from './ui/pipesView';
 import { GlamStageCanvas } from './ui/stageCanvas';
@@ -55,6 +60,11 @@ app.innerHTML = `
         </div>
       </div>
 
+      <div class="deck-classics-strip" role="group" aria-label="Rock Classics Tutorials">
+        <span class="group-label">🎸 ROCK CLASSICS · PLAY &amp; LEARN</span>
+        <div class="pill-row" id="classics-row"></div>
+      </div>
+
       <div class="deck-main-grid">
         <div class="stops-panel" role="group" aria-label="Organ pipe stops">
           <span class="group-label">PIPE STOPS</span>
@@ -85,6 +95,23 @@ app.innerHTML = `
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="tutor-dock" id="tutor-dock" aria-label="Rock classic interactive tutorial" hidden>
+      <div class="tutor-info">
+        <span class="tutor-song" id="tutor-song"></span>
+        <span class="tutor-prompt" id="tutor-prompt"></span>
+      </div>
+      <div class="tutor-progress-wrap" aria-hidden="true">
+        <div class="tutor-progress-bar" id="tutor-progress-bar"></div>
+      </div>
+      <div class="tutor-actions">
+        <button type="button" class="pill-btn riff-btn" id="tutor-demo-btn">▶ PLAY DEMO</button>
+        <button type="button" class="util-btn" id="tutor-sheet-btn">📖 TUTORIAL NOTES</button>
+        <button type="button" class="util-btn" id="tutor-restart-btn" title="Restart tutorial">↺</button>
+        <button type="button" class="util-btn" id="tutor-skip-btn" title="Skip to next note">⏭</button>
+        <button type="button" class="util-btn" id="tutor-close-btn" title="Close tutorial">✕</button>
       </div>
     </section>
 
@@ -121,8 +148,8 @@ app.innerHTML = `
         <article class="crash-step">
           <span class="step-num">2</span>
           <div>
-            <h3>Instant Stage Riffs &amp; Presets</h3>
-            <p>Want to hear it roar right away? Tap any <strong>STAGE RIFFS</strong> button (like <em>Toccata in Glam</em>) to watch the organ play itself. Use <strong>PRESETS</strong> to jump between church drama and glam-rock overdrive.</p>
+            <h3>Rock Classics Tutor, Riffs &amp; Presets</h3>
+            <p>Pick any <strong>ROCK CLASSICS</strong> song (<em>Stairway to Heaven</em>, <em>Bohemian Rhapsody</em>, <em>Hotel California</em>, <em>Sweet Child O' Mine</em>, or <em>Smells Like Teen Spirit</em>) to follow glowing step-by-step keys, read the Tutorial Notes, or press <strong>▶ PLAY DEMO</strong>!</p>
           </div>
         </article>
 
@@ -157,6 +184,24 @@ app.innerHTML = `
       </div>
     </div>
   </div>
+
+  <div class="crash-backdrop" id="classic-sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="crash-card">
+      <div class="crash-head">
+        <div>
+          <h2 id="sheet-title">🎸 CLASSIC TUTORIAL</h2>
+          <p class="crash-lead" id="sheet-subtitle"></p>
+        </div>
+        <button type="button" class="crash-close" id="sheet-close-x" aria-label="Close classic tutorial">✕</button>
+      </div>
+      <div class="sheet-meta" id="sheet-meta"></div>
+      <div class="crash-steps" id="sheet-phrases"></div>
+      <div class="crash-footer">
+        <button type="button" class="pill-btn riff-btn" id="sheet-demo-btn">▶ PLAY FULL ORGAN DEMO</button>
+        <button type="button" class="pill-btn preset-btn is-active" id="sheet-close-btn">BACK TO KEYBOARD</button>
+      </div>
+    </div>
+  </div>
 `;
 
 const stageCanvasEl = document.querySelector<HTMLCanvasElement>('#stage-canvas')!;
@@ -165,8 +210,26 @@ const manualEl = document.querySelector<HTMLElement>('#manual-keyboard')!;
 const pedalEl = document.querySelector<HTMLElement>('#pedalboard')!;
 const presetsRowEl = document.querySelector<HTMLElement>('#presets-row')!;
 const riffsRowEl = document.querySelector<HTMLElement>('#riffs-row')!;
+const classicsRowEl = document.querySelector<HTMLElement>('#classics-row')!;
 const stopsRowEl = document.querySelector<HTMLElement>('#stops-row')!;
 const fadersRowEl = document.querySelector<HTMLElement>('#faders-row')!;
+const tutorDockEl = document.querySelector<HTMLElement>('#tutor-dock')!;
+const tutorSongEl = document.querySelector<HTMLElement>('#tutor-song')!;
+const tutorPromptEl = document.querySelector<HTMLElement>('#tutor-prompt')!;
+const tutorProgressEl = document.querySelector<HTMLElement>('#tutor-progress-bar')!;
+const tutorDemoBtn = document.querySelector<HTMLButtonElement>('#tutor-demo-btn')!;
+const tutorSheetBtn = document.querySelector<HTMLButtonElement>('#tutor-sheet-btn')!;
+const tutorRestartBtn = document.querySelector<HTMLButtonElement>('#tutor-restart-btn')!;
+const tutorSkipBtn = document.querySelector<HTMLButtonElement>('#tutor-skip-btn')!;
+const tutorCloseBtn = document.querySelector<HTMLButtonElement>('#tutor-close-btn')!;
+const classicSheetModalEl = document.querySelector<HTMLElement>('#classic-sheet-modal')!;
+const sheetTitleEl = document.querySelector<HTMLElement>('#sheet-title')!;
+const sheetSubtitleEl = document.querySelector<HTMLElement>('#sheet-subtitle')!;
+const sheetMetaEl = document.querySelector<HTMLElement>('#sheet-meta')!;
+const sheetPhrasesEl = document.querySelector<HTMLElement>('#sheet-phrases')!;
+const sheetCloseXBtn = document.querySelector<HTMLButtonElement>('#sheet-close-x')!;
+const sheetCloseBtn = document.querySelector<HTMLButtonElement>('#sheet-close-btn')!;
+const sheetDemoBtn = document.querySelector<HTMLButtonElement>('#sheet-demo-btn')!;
 const noteReadoutEl = document.querySelector<HTMLElement>('#note-readout')!;
 const vuBars = [...document.querySelectorAll<HTMLElement>('#vu-meter span')];
 const octDownBtn = document.querySelector<HTMLButtonElement>('#oct-down')!;
@@ -188,6 +251,8 @@ const activeNotes = new Set<string>();
 let activePresetId: string | null = PRESETS[0]!.id;
 let activeRiffId: string | null = null;
 let riffTimers: number[] = [];
+let activeClassic: RockClassic | null = null;
+let tutorStepIndex = 0;
 
 function updateReadout(): void {
   if (activeNotes.size === 0) {
@@ -203,7 +268,7 @@ function updateReadout(): void {
 
 const pipes = new PipesView(pipesStageEl, {
   onPipeDown: (midi) => {
-    handleNoteOn(midi, midi < 48);
+    handleNoteOn(midi, midi < 48, true);
   },
   onPipeUp: (midi) => {
     handleNoteOff(midi, midi < 48);
@@ -217,18 +282,21 @@ const pipes = new PipesView(pipesStageEl, {
 
 const keyboard = new KeyboardView(manualEl, pedalEl, {
   onNoteOn: (midi, isPedal) => {
-    handleNoteOn(midi, isPedal);
+    handleNoteOn(midi, isPedal, true);
   },
   onNoteOff: (midi, isPedal) => {
     handleNoteOff(midi, isPedal);
   },
 });
 
-function handleNoteOn(midi: number, isPedal: boolean): void {
+function handleNoteOn(midi: number, isPedal: boolean, isUserInput = false): void {
   engine.noteOn(midi, isPedal);
   pipes.setNoteActive(midi, true);
   activeNotes.add(midiToNoteName(midi));
   updateReadout();
+  if (isUserInput) {
+    checkTutorProgress(midi, isPedal);
+  }
 }
 
 function handleNoteOff(midi: number, isPedal: boolean): void {
@@ -325,12 +393,152 @@ for (const riff of DEMO_RIFFS) {
     if (activeRiffId === riff.id) {
       stopRiff();
     } else {
-      void startRiff(riff);
+      void startTimelineDemo(riff.id, riff.events, riff.presetId);
     }
   });
   riffsRowEl.appendChild(btn);
   riffButtons.set(riff.id, btn);
 }
+
+// Build Rock Classics Buttons
+const classicButtons = new Map<string, HTMLButtonElement>();
+for (const classic of ROCK_CLASSICS) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pill-btn classic-btn';
+  btn.title = `${classic.title} — ${classic.artist} (${classic.registrationLabel})`;
+  btn.textContent = classic.shortTitle;
+  btn.addEventListener('click', () => {
+    void engine.ensureStarted();
+    selectRockClassic(classic);
+  });
+  classicsRowEl.appendChild(btn);
+  classicButtons.set(classic.id, btn);
+}
+
+function renderTutorState(): void {
+  for (const [id, btn] of classicButtons) {
+    btn.classList.toggle('is-active', activeClassic?.id === id);
+  }
+  if (!activeClassic) {
+    tutorDockEl.hidden = true;
+    keyboard.clearGuideTarget();
+    return;
+  }
+
+  tutorDockEl.hidden = false;
+  tutorSongEl.textContent = `${activeClassic.title} · ${activeClassic.artist}`;
+  const total = activeClassic.tutorSteps.length;
+
+  if (tutorStepIndex >= total) {
+    tutorPromptEl.textContent = '★ CLASSIC MASTERED! Tap ↺ to replay or ▶ PLAY DEMO';
+    tutorProgressEl.style.width = '100%';
+    keyboard.clearGuideTarget();
+    return;
+  }
+
+  const step = activeClassic.tutorSteps[tutorStepIndex]!;
+  const noteLabel = formatStepNote(step);
+  tutorPromptEl.textContent = `STEP ${tutorStepIndex + 1}/${total} · ${step.phrase} → Tap ${noteLabel} (${step.hint})`;
+  tutorProgressEl.style.width = `${Math.round((tutorStepIndex / total) * 100)}%`;
+  keyboard.setGuideTarget(step.midi, Boolean(step.isPedal));
+}
+
+function checkTutorProgress(midi: number, isPedal: boolean): void {
+  if (!activeClassic || tutorStepIndex >= activeClassic.tutorSteps.length) return;
+  const target = activeClassic.tutorSteps[tutorStepIndex]!;
+  if (midi === target.midi && isPedal === Boolean(target.isPedal)) {
+    tutorStepIndex += 1;
+    renderTutorState();
+    if (tutorStepIndex >= activeClassic.tutorSteps.length) {
+      pyroBtn.click();
+    }
+  }
+}
+
+function selectRockClassic(classic: RockClassic): void {
+  stopRiff();
+  activeClassic = classic;
+  tutorStepIndex = 0;
+  activePresetId = null;
+  if (keyboard.getOctaveOffset() !== 0) {
+    keyboard.setOctaveOffset(0);
+    syncOctaveBadge();
+  }
+  engine.applyState(classic.controls);
+  syncConsoleFromEngine();
+  renderTutorState();
+}
+
+function openClassicSheet(classic: RockClassic): void {
+  sheetTitleEl.textContent = `🎸 ${classic.title} — ${classic.artist}`;
+  sheetSubtitleEl.textContent = classic.tip;
+  sheetMetaEl.innerHTML = `<strong>Organ Sound:</strong> ${classic.registrationLabel}`;
+  sheetPhrasesEl.innerHTML = '';
+  classic.phrases.forEach((phrase, idx) => {
+    const card = document.createElement('article');
+    card.className = 'crash-step';
+    card.innerHTML = `
+      <span class="step-num">${idx + 1}</span>
+      <div>
+        <h3>${phrase.title}</h3>
+        <p class="sheet-notes"><code>${phrase.notes}</code></p>
+        <p>${phrase.tip}</p>
+      </div>
+    `;
+    sheetPhrasesEl.appendChild(card);
+  });
+  classicSheetModalEl.hidden = false;
+  sheetCloseBtn.focus();
+}
+
+function closeClassicSheet(): void {
+  classicSheetModalEl.hidden = true;
+}
+
+tutorDemoBtn.addEventListener('click', () => {
+  if (!activeClassic) return;
+  const demoId = `classic:${activeClassic.id}`;
+  if (activeRiffId === demoId) {
+    stopRiff();
+  } else {
+    void startTimelineDemo(demoId, activeClassic.demoEvents, null, activeClassic.controls);
+  }
+});
+
+tutorSheetBtn.addEventListener('click', () => {
+  if (activeClassic) openClassicSheet(activeClassic);
+});
+
+tutorRestartBtn.addEventListener('click', () => {
+  if (!activeClassic) return;
+  tutorStepIndex = 0;
+  renderTutorState();
+});
+
+tutorSkipBtn.addEventListener('click', () => {
+  if (!activeClassic) return;
+  tutorStepIndex = Math.min(activeClassic.tutorSteps.length, tutorStepIndex + 1);
+  renderTutorState();
+});
+
+tutorCloseBtn.addEventListener('click', () => {
+  if (activeRiffId?.startsWith('classic:')) stopRiff();
+  activeClassic = null;
+  renderTutorState();
+});
+
+sheetCloseXBtn.addEventListener('click', closeClassicSheet);
+sheetCloseBtn.addEventListener('click', closeClassicSheet);
+classicSheetModalEl.addEventListener('click', (e) => {
+  if (e.target === classicSheetModalEl) closeClassicSheet();
+});
+sheetDemoBtn.addEventListener('click', () => {
+  if (!activeClassic) return;
+  const demoId = `classic:${activeClassic.id}`;
+  closeClassicSheet();
+  void startTimelineDemo(demoId, activeClassic.demoEvents, null, activeClassic.controls);
+});
 
 function syncPresetHighlight(): void {
   for (const [id, btn] of presetButtons) {
@@ -377,6 +585,8 @@ function stopRiff(): void {
     btn.classList.remove('is-playing');
     if (riff) btn.innerHTML = `<span class="riff-icon">▶</span> ${riff.name}`;
   }
+  tutorDemoBtn.classList.remove('is-playing');
+  tutorDemoBtn.textContent = '▶ PLAY DEMO';
   engine.panic();
   pipes.clearAll();
   keyboard.clearExternalHighlights();
@@ -384,24 +594,40 @@ function stopRiff(): void {
   updateReadout();
 }
 
-async function startRiff(riff: DemoRiff): Promise<void> {
+async function startTimelineDemo(
+  demoId: string,
+  events: readonly { timeMs: number; durationMs: number; midi: number; isPedal?: boolean }[],
+  presetId: string | null,
+  customControls?: OrganControlsState,
+): Promise<void> {
   stopRiff();
   await engine.ensureStarted();
-  applyPreset(riff.presetId);
-  activeRiffId = riff.id;
+  if (presetId) {
+    applyPreset(presetId);
+  } else if (customControls) {
+    activePresetId = null;
+    engine.applyState(customControls);
+    syncConsoleFromEngine();
+  }
+  activeRiffId = demoId;
 
-  const btn = riffButtons.get(riff.id);
+  const btn = riffButtons.get(demoId);
   if (btn) {
+    const riff = DEMO_RIFFS.find((r) => r.id === demoId);
     btn.classList.add('is-playing');
-    btn.innerHTML = `<span class="riff-icon">■</span> ${riff.name}`;
+    if (riff) btn.innerHTML = `<span class="riff-icon">■</span> ${riff.name}`;
+  }
+  if (demoId.startsWith('classic:')) {
+    tutorDemoBtn.classList.add('is-playing');
+    tutorDemoBtn.textContent = '■ STOP DEMO';
   }
 
   let maxEnd = 0;
-  for (const ev of riff.events) {
+  for (const ev of events) {
     const startTimer = window.setTimeout(() => {
-      if (activeRiffId !== riff.id) return;
+      if (activeRiffId !== demoId) return;
       const isPedal = Boolean(ev.isPedal);
-      handleNoteOn(ev.midi, isPedal);
+      handleNoteOn(ev.midi, isPedal, false);
       keyboard.setExternalHighlight(ev.midi, isPedal, true);
     }, ev.timeMs);
 
@@ -409,7 +635,7 @@ async function startRiff(riff: DemoRiff): Promise<void> {
     if (endTime > maxEnd) maxEnd = endTime;
 
     const endTimer = window.setTimeout(() => {
-      if (activeRiffId !== riff.id) return;
+      if (activeRiffId !== demoId) return;
       const isPedal = Boolean(ev.isPedal);
       handleNoteOff(ev.midi, isPedal);
       keyboard.setExternalHighlight(ev.midi, isPedal, false);
@@ -419,7 +645,7 @@ async function startRiff(riff: DemoRiff): Promise<void> {
   }
 
   const finishTimer = window.setTimeout(() => {
-    if (activeRiffId === riff.id) {
+    if (activeRiffId === demoId) {
       stopRiff();
     }
   }, maxEnd + 240);
@@ -487,8 +713,9 @@ crashModalEl.addEventListener('click', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !crashModalEl.hidden) {
-    closeCrashCourse();
+  if (e.key === 'Escape') {
+    if (!crashModalEl.hidden) closeCrashCourse();
+    if (!classicSheetModalEl.hidden) closeClassicSheet();
   }
 });
 
@@ -532,7 +759,7 @@ window.addEventListener('keydown', (e) => {
   const midi = baseMidi + keyboard.getOctaveOffset() * 12;
   if (heldComputerKeys.has(e.key.toLowerCase())) return;
   heldComputerKeys.add(e.key.toLowerCase());
-  handleNoteOn(midi, false);
+  handleNoteOn(midi, false, true);
   keyboard.setExternalHighlight(midi, false, true);
 });
 
